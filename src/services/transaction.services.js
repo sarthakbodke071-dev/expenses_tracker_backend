@@ -1,6 +1,6 @@
 const Transaction = require('../models/transaction.model');
 const Spend = require('../models/spend.model');
-
+const mongoose = require("mongoose");
 
 exports.createTransaction = async(data)=>{
 
@@ -60,14 +60,28 @@ exports.getCurrentMonth = async(userId)=>{
   return await Transaction.find({userId,month,year});
 };
 
-exports.getHistory = async(userId)=>{
+exports.getHistory = async (userId) => {
   return await Transaction.aggregate([
-    {$match:{userId:userId}},
-    {$group:{
-      _id:{month:'$month',year:'$year'},
-      transactions:{$push:'$$ROOT'},
-      total:{$sum:'$amount'}
-    }},
-    {$sort:{'_id.year':-1,'_id.month':-1}}
+    {
+      $match: {
+        userId: new mongoose.Types.ObjectId(userId)
+      }
+    },
+    {
+      $group: {
+        _id: {
+          month: '$month',
+          year: '$year'
+        },
+        transactions: { $push: '$$ROOT' },
+        total: { $sum: '$amount' }
+      }
+    },
+    {
+      $sort: {
+        '_id.year': -1,
+        '_id.month': -1
+      }
+    }
   ]);
 };
