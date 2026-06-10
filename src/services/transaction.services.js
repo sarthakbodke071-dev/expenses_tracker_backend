@@ -35,7 +35,20 @@ exports.updateTransaction = async(id,data)=>{
 };
 
 
-exports.deleteTransaction = async(id)=>{
+exports.deleteTransaction = async (id) => {
+  const transaction = await Transaction.findById(id);
+
+  if (!transaction) return null;
+
+  const spend = await Spend.findOne({
+    userId: transaction.userId,
+  });
+
+  if (spend) {
+    spend.amount -= transaction.amount;
+    await spend.save();
+  }
+
   return await Transaction.findByIdAndDelete(id);
 };
 
