@@ -22,8 +22,8 @@ exports.createTransaction = async(data)=>{
   return transaction;
 };
 
-exports.getTransactions = async(id)=>{
-  return await Transaction.find({id}).sort({date:-1});
+exports.getTransactions = async(userId)=>{
+  return await Transaction.find({ userId: userId }).sort({ date: -1 });
 };
 
 exports.getTransactionById = async(id)=>{
